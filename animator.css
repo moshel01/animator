@@ -1,0 +1,387 @@
+/* All styling for the Animator app. The .gleam files only attach class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* The drop-down menu of saved drawings and its rename and delete buttons, in
+   the header between the title and the collapse button. */
+.drawing-menu {
+  flex: 1;
+  min-width: 0;
+  max-width: 340px;
+  margin-right: auto;
+  display: flex;
+  gap: 6px;
+}
+.icon-btn:disabled { opacity: 0.4; cursor: default; }
+.icon-btn:disabled:hover { background: #2a2a4a; }
+.drawing-select {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  background: #2a2a4a;
+  color: #e8d8b0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+.drawing-select:hover { background: #3a3a5e; }
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* A sketch has no code: its code column explains how to build it instead of
+   showing the editor (which stays mounted, hidden, for the next drawing). */
+.code-col.sketch .code-editor { display: none; }
+.code-col.sketch .code-editor-wrap::before {
+  content: "This is a sketch: it has no code. Build it on the canvas with the marble run tools: ✏ Pen (drag to draw a ramp), ⌫ Eraser (click a hand-drawn line to delete it), ◡ Goal (place the cup), and ⤓ Start (where Release drops marbles). Then press Release.";
+  padding: 20px;
+  color: #b8a888;
+  line-height: 1.6;
+  font-size: 13px;
+}
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* Along the bottom of the animation area, a level's instructions and the
+   code's error, if there is one. Clicks between them reach the canvas. */
+.bottom-stack {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-height: 45%;
+  pointer-events: none;
+}
+.bottom-stack > * { pointer-events: auto; }
+
+/* The error from the latest run of the code, above the last drawing that
+   worked. */
+.error {
+  align-self: stretch;
+  max-height: 40%;
+  overflow: auto;
+  padding: 10px 14px;
+  background: #2a1020;
+  border: 1px solid #a04060;
+  border-radius: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #ffb3c6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* The control panel: labelled sliders in the top-right corner of the animation
+   area. Each .control row's name, slider, and value fill the panel's three grid
+   columns, so the sliders line up. */
+.controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: auto 150px 3.5em;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 14px;
+  background: rgba(26, 26, 46, 0.88);
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  /* So a hidden (folded) panel's contents don't widen it. */
+  max-height: calc(100% - 24px);
+  overflow: auto;
+}
+/* The panel's title bar: drag it to move the panel. */
+.panel-handle {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -4px -6px 2px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #8a8aca;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.panel-handle:hover { background: #2a2a4a; }
+.panel-handle:active { cursor: grabbing; }
+/* Folded, the panel is just its title bar. (Its controls stay in the page.) */
+.controls.folded > :not(.panel-handle) { display: none; }
+.controls.folded { grid-template-columns: 180px; }
+/* The playback buttons, a row across the top of the panel. */
+.playback {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 6px;
+}
+.playback .icon-btn { min-width: 32px; }
+
+/* How far through the drawing the clock is, and the time, under the buttons.
+   canvas.mjs sets the fill's width and the time's text every frame. */
+.timeline {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.timeline-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: #3a3a5e;
+  overflow: hidden;
+}
+.timeline-fill {
+  width: 0;
+  height: 100%;
+  background: #d4c5a0;
+}
+.timeline-time {
+  min-width: 8.5em;
+  text-align: right;
+  color: #e8d8b0;
+  font-variant-numeric: tabular-nums;
+}
+/* The marble run's heading, with the score at the right, across the panel. */
+.panel-section {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid #3a3a5e;
+  color: #8a8aca;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+}
+.score {
+  color: #f0b84a;
+  text-transform: none;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+/* The tool in use. */
+.icon-btn.active {
+  background: #4a4a8a;
+  border-color: #d4c5a0;
+}
+/* Release: the marble run's main button, so it stands out. */
+.icon-btn.release {
+  flex: 1;
+  background: #2f5a3f;
+  border-color: #7ee0a1;
+  color: #e8ffe8;
+  font-weight: 600;
+}
+.icon-btn.release:hover { background: #3c7350; }
+
+/* A level's instructions (or "Solved!"), in the bottom stack. */
+.level-bar {
+  max-width: min(100%, 560px);
+  padding: 10px 14px;
+  background: rgba(26, 26, 46, 0.9);
+  border: 1px solid #4a4a8a;
+  border-radius: 6px;
+  color: #d4c5a0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.level-bar strong { color: #e8d8b0; }
+.level-bar.solved { border-color: #7ee0a1; background: rgba(30, 70, 45, 0.92); }
+.level-bar.solved strong { color: #a8f0c0; }
+
+/* A checkbox row across the panel. */
+.control-check {
+  grid-column: 1 / -1;
+  color: #b8a888;
+  cursor: pointer;
+}
+.control-check input { accent-color: #d4c5a0; cursor: pointer; }
+.control { display: contents; }
+.control-name { color: #b8a888; }
+.control-slider {
+  width: 100%;
+  accent-color: #d4c5a0;
+  cursor: pointer;
+}
+.control-value {
+  color: #e8d8b0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  transition: opacity 150ms;
+  /* Clicks on the canvas drop marbles, erase, or place the goal. */
+  cursor: crosshair;
+}
+/* While the code has an error, the canvas still shows the last drawing that
+   worked, dimmed to mark it as out of date. */
+.canvas.stale { opacity: 0.35; }
+
